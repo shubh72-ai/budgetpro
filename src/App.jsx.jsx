@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback, memo, lazy, Suspense } from "react";
+import { useState, useEffect, useRef, useCallback, memo } from "react";
 
 // ─── COLOR TOKENS ───────────────────────────────────────────────
 const C = {
@@ -265,24 +265,6 @@ const DashboardPreview = memo(({ selectedMonth = "Jun", onMonthChange }) => {
           {savingsPct >= 20 ? `Great! You saved ${savingsPct}% this month.` : `Tip: Try to save at least 20% this month.`}
         </span>
       </div>
-    </div>
-  );
-});
-
-// ─── URGENCY BANNER ─────────────────────────────────────────────
-const UrgencyBanner = memo(() => {
-  const [count, setCount] = useState(0);
-  useEffect(() => {
-    setCount(Math.floor(Math.random() * 8) + 3);
-    const t = setInterval(() => setCount(c => c + (Math.random() > 0.5 ? 1 : 0)), 12000);
-    return () => clearInterval(t);
-  }, []);
-  return (
-    <div style={{ background: "linear-gradient(90deg, #7C3AED, #EC4899)", padding: "10px 20px", textAlign: "center", animation: "none" }}>
-      <span style={{ color: "#fff", fontSize: 13, fontWeight: 600 }}>
-        ⚡ Limited-time pricing — <strong>{count} people</strong> bought this in the last hour · 
-        <span style={{ opacity: 0.85 }}> Offer ends soon!</span>
-      </span>
     </div>
   );
 });
@@ -793,17 +775,14 @@ const CheckoutPage = memo(({ navigate, data: initData = {} }) => {
   };
   const plan = plans[selectedPlan];
 
-  const validate = () => {
+  const handlePay = useCallback(() => {
     const e = {};
     if (!form.name.trim()) e.name = "Full name is required";
     if (!form.email.match(/^[^@]+@[^@]+\.[^@]+$/)) e.email = "Valid email is required";
     if (!form.phone.match(/^\d{10}$/)) e.phone = "10-digit mobile number required";
-    return e;
-  };
 
-  const handlePay = useCallback(() => {
-    const e = validate();
     if (Object.keys(e).length) { setErrors(e); return; }
+    
     setLoading(true);
     // Razorpay integration: replace with real Razorpay script call
     // window.Razorpay({ key: 'rzp_live_xxx', amount: plan.price * 100, ... }).open()
@@ -1345,7 +1324,6 @@ const AdminDashboard = memo(({ onLogout }) => {
 
 // ─── NAV ─────────────────────────────────────────────────────────
 const Nav = memo(({ navigate, currentPage }) => {
-  const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
